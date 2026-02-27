@@ -1,0 +1,21 @@
+---
+- name: Update Proxmox packages
+  apt:
+    update_cache: yes
+    upgrade: dist
+    cache_valid_time: 3600
+
+- name: Ensure required packages are installed
+  apt:
+    name:
+      - pve-manager
+      - qemu-server
+      - lxc-pve
+      - python3-proxmoxer
+      - requests
+    state: present
+
+- name: Download Debian 12 LXC template
+  command: "pveam download local debian-12-standard_12.2-1_amd64.tar.zst"
+  args:
+    creates: "/var/lib/vz/template/cache/debian-12-standard_12.2-1_amd64.tar.zst"

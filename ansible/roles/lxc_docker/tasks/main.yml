@@ -1,0 +1,42 @@
+---
+- name: Create Docker LXC container
+  community.general.proxmox:
+    api_host: "{{ proxmox_api_host }}"
+    api_user: "{{ proxmox_api_user }}"
+    api_password: "{{ proxmox_api_password }}"
+    node: "{{ proxmox_node }}"
+    vmid: "{{ docker_lxc_id }}"
+    hostname: "{{ docker_lxc_hostname }}"
+    memory: "{{ docker_lxc_memory }}"
+    cores: "{{ docker_lxc_cores }}"
+    ostemplate: "{{ docker_lxc_template }}"
+    password: "{{ proxmox_api_password }}" # Initial root password
+    storage: "{{ docker_lxc_storage }}"
+    disk: "{{ docker_lxc_disk_size }}"
+    netif: '{"net0":"name=eth0,ip=dhcp,bridge=vmbr0"}'
+    features:
+      - nesting=1
+      - keyctl=1
+    state: present
+
+- name: Ensure Docker LXC container is running
+  community.general.proxmox:
+    api_host: "{{ proxmox_api_host }}"
+    api_user: "{{ proxmox_api_user }}"
+    api_password: "{{ proxmox_api_password }}"
+    node: "{{ proxmox_node }}"
+    vmid: "{{ docker_lxc_id }}"
+    state: started
+
+- name: Wait for Docker LXC to be reachable
+  wait_for_connection:
+    timeout: 60
+  delegate_to: "{{ docker_lxc_hostname }}"
+  ignore_errors: true
+
+# To install Docker properly, this would require connecting to the LXC container.
+# Typically done in a separate play or using `pct exec`.
+- name: Install Docker inside the LXC (via pct exec)
+  command: pct exec {{ docker_lxc_id }} -- bash -c "curl -fsSL https://get.docker.com | sh"
+  args:
+    creates: "/var/lib/lxc/{{ docker_lxc_id }}/rootfs/usr/bin/docker"

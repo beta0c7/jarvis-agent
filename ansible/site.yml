@@ -1,0 +1,20 @@
+---
+- name: Provision Proxmox Server
+  hosts: proxmox
+  become: yes
+  tasks:
+    - name: Include Proxmox setup role
+      include_role:
+        name: proxmox_setup
+        
+    - name: Include HA restore role
+      include_role:
+        name: ha_restore
+        
+    - name: Include Docker LXC creation role
+      include_role:
+        name: lxc_docker
+
+    - name: Include OpenClaw AI LXC creation role
+      include_role:
+        name: lxc_openclaw

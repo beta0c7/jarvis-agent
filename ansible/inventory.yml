@@ -1,0 +1,8 @@
+all:
+  children:
+    proxmox:
+      hosts:
+        proxmox-node:
+          ansible_host: 192.168.1.100 # REPLACE with your actual Proxmox IP
+          ansible_user: root
+          ansible_ssh_pass: "your_root_password" # Or use SSH keys (preferred)

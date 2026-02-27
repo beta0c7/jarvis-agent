@@ -1,0 +1,20 @@
+---
+- name: Check if Home Assistant VM already exists
+  command: qm status {{ ha_vm_id }}
+  register: ha_vm_status
+  failed_when: false
+  changed_when: false
+
+- name: Restore Home Assistant VM from backup
+  command: "qmrestore {{ ha_backup_file }} {{ ha_vm_id }} --storage {{ ha_storage }}"
+  when: ha_vm_status.rc != 0
+
+- name: Ensure Home Assistant VM is running
+  community.general.proxmox_kvm:
+    api_host: "{{ proxmox_api_host }}"
+    api_user: "{{ proxmox_api_user }}"
+    api_password: "{{ proxmox_api_password }}"
+    node: "{{ proxmox_node }}"
+    vmid: "{{ ha_vm_id }}"
+    state: started
+  when: ha_vm_status.rc == 0 or ha_vm_status.rc != 0

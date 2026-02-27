@@ -1,0 +1,28 @@
+---
+proxmox_api_user: root@pam
+proxmox_api_password: "your_root_password"
+proxmox_api_host: "{{ ansible_host }}"
+
+# Node configuration
+proxmox_node: pve
+
+# VM / LXC Configurations
+ha_vm_id: 100
+ha_backup_file: "/var/lib/vz/dump/vzdump-qemu-100-xxx.vma.zst" # Path to your HA backup on the host
+ha_storage: local-lvm
+
+docker_lxc_id: 101
+docker_lxc_hostname: lxc-docker
+docker_lxc_memory: 4096
+docker_lxc_cores: 2
+docker_lxc_disk_size: "50G"
+docker_lxc_storage: local-lvm
+docker_lxc_template: "local:vztmpl/debian-12-standard_12.2-1_amd64.tar.zst"
+
+openclaw_lxc_id: 102
+openclaw_lxc_hostname: lxc-openclaw
+openclaw_lxc_memory: 6144
+openclaw_lxc_cores: 4
+openclaw_lxc_disk_size: "100G"
+openclaw_lxc_storage: local-lvm
+openclaw_lxc_template: "local:vztmpl/debian-12-standard_12.2-1_amd64.tar.zst"
